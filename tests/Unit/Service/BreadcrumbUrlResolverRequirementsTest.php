@@ -191,6 +191,23 @@ final class BreadcrumbUrlResolverRequirementsTest extends TestCase
     }
 
     /**
+     * An alias `x.en` whose target is not for that locale: symfony/routing < 7.4.26 generates the target, 7.4.26+ ignores
+     * the alias and generates `x`. Both routes are checked, so the link is refused when either would refuse the value,
+     * and otherwise it is whatever the installed generator builds.
+     */
+    public function testAliasToARouteOfNoLocaleIsCheckedWithTheBaseRoute(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('al', new Route('/al/{id}', [], ['id' => '[a-z0-9]+']));
+        $routes->add('real', new Route('/r/{id}', [], ['id' => '\d+']));
+        $routes->addAlias('al.en', 'real');
+
+        self::assertNull($this->resolverFor($routes, 'en', null)->resolve('al', ['id' => 'abc'], null)[0]);
+        self::assertNull($this->resolverFor($routes, 'en', null)->resolve('al', ['id' => '5/x'], null)[0]);
+        self::assertContains($this->resolverFor($routes, 'en', null)->resolve('al', ['id' => '5'], null)[0], ['/r/5', '/al/5']);
+    }
+
+    /**
      * HD-I15: the route under `x.en` and the route `x` disagree, and which one is generated depends on the generator.
      *
      * @return iterable<string, array{RouteCollection, string}>

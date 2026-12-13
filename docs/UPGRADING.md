@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 2.25.2](#to-2252)
 - [To 2.25.1](#to-2251)
 - [To 2.25.0](#to-2250)
 - [To 2.24.0](#to-2240)
@@ -84,6 +85,14 @@
 - [General upgrade steps (any version)](#general-upgrade-steps-any-version)
 
 ## Unreleased
+
+## To 2.25.2
+
+From **2.25.1**:
+
+```bash
+composer update nowo-tech/breadcrumb-kit-bundle
+```
 
 ## To 2.25.1
 
