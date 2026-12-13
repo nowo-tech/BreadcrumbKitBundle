@@ -45,7 +45,6 @@ final class HostControllersRoutesKernelTest extends TestCase
         self::assertSame('/admin/breadcrumbs/', $router->getRouteCollection()->get('nowo_breadcrumb_kit_dashboard_index')?->getPath());
         self::assertSame('/admin/breadcrumbs/collections', $router->getRouteCollection()->get('nowo_breadcrumb_kit_dashboard_collections_index')?->getPath());
 
-        \assert(null !== $this->kernel);
         // AbstractController::redirectToRoute() needs the service-subscriber container (explicit tag).
         $response = $this->kernel->handle(Request::create('/admin/breadcrumbs/'));
 

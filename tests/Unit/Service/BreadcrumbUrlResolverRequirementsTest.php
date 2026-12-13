@@ -182,7 +182,8 @@ final class BreadcrumbUrlResolverRequirementsTest extends TestCase
     public function testAliasOfALocaleCopyIsFollowed(): void
     {
         $routes = new RouteCollection();
-        $routes->add('real', new Route('/r/{id}', [], ['id' => '\d+']));
+        // Symfony 7.4.26+ follows the alias of a locale copy only when its target carries that `_locale` default.
+        $routes->add('real', new Route('/r/{id}', ['_locale' => 'en'], ['id' => '\d+']));
         $routes->addAlias('al.en', 'real');
 
         self::assertNull($this->resolverFor($routes, 'en', null)->resolve('al', ['id' => 'abc'], null)[0]);
