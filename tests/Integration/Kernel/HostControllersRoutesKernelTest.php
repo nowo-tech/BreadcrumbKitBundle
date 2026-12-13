@@ -33,32 +33,39 @@ final class HostControllersRoutesKernelTest extends TestCase
 
     public function testRoutingControllersDoesNotRegisterTheDashboardRoutes(): void
     {
-        $names = array_keys($this->router(false)->getRouteCollection()->all());
+        $names = array_keys(self::routerOf($this->bootKernel(false))->getRouteCollection()->all());
 
         self::assertSame([], array_values(array_filter($names, static fn (string $name): bool => str_starts_with($name, 'nowo_breadcrumb_kit'))));
     }
 
     public function testImportedDashboardRoutesKeepThePrefixAndServeTheIndex(): void
     {
-        $router = $this->router(true);
+        $kernel = $this->bootKernel(true);
+        $router = self::routerOf($kernel);
 
         self::assertSame('/admin/breadcrumbs/', $router->getRouteCollection()->get('nowo_breadcrumb_kit_dashboard_index')?->getPath());
         self::assertSame('/admin/breadcrumbs/collections', $router->getRouteCollection()->get('nowo_breadcrumb_kit_dashboard_collections_index')?->getPath());
 
-        \assert(null !== $this->kernel);
         // AbstractController::redirectToRoute() needs the service-subscriber container (explicit tag).
-        $response = $this->kernel->handle(Request::create('/admin/breadcrumbs/'));
+        $response = $kernel->handle(Request::create('/admin/breadcrumbs/'));
 
         self::assertSame(302, $response->getStatusCode());
         self::assertSame('/admin/breadcrumbs/collections', $response->headers->get('Location'));
     }
 
-    private function router(bool $importBundleRoutes): RouterInterface
+    private function bootKernel(bool $importBundleRoutes): HostControllersRoutesTestKernel
     {
         (new Filesystem())->remove(HostControllersRoutesTestKernel::baseDir());
-        $this->kernel = new HostControllersRoutesTestKernel($importBundleRoutes);
-        $this->kernel->boot();
-        $router = $this->kernel->getContainer()->get('router');
+        $kernel = new HostControllersRoutesTestKernel($importBundleRoutes);
+        $this->kernel = $kernel;
+        $kernel->boot();
+
+        return $kernel;
+    }
+
+    private static function routerOf(HostControllersRoutesTestKernel $kernel): RouterInterface
+    {
+        $router = $kernel->getContainer()->get('router');
         self::assertInstanceOf(RouterInterface::class, $router);
 
         return $router;

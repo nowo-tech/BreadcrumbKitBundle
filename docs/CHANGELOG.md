@@ -77,6 +77,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Tests: CI is green again with symfony/routing 7.4.26 / 8.1.x / 8.2.1 and PHPStan 2.4. Since symfony/routing 7.4.26
+  (symfony/routing@44ab021) the URL generator follows an alias `x.<locale>` only when its target has that `_locale`
+  default, as the locale copies Symfony registers for localized routes do; the test fixture is now such a route, and a
+  new test covers an alias to a route of no locale (refused when either route refuses the value). No runtime change:
+  the resolver checks every route the generator may use and builds the URL with the host's own generator. The kernel
+  test keeps its kernel in a local variable instead of an `assert()` that PHPStan 2.4 reports as redundant and PHPStan
+  2.3 still needs, and a test names a controller with `::class` (Rector 2.9.4).
+
 ## [2.25.2] - 2026-12-13
 
 ### Changed
