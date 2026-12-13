@@ -9,6 +9,7 @@ use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Query;
 use Exception;
+use Nowo\BreadcrumbKitBundle\Controller\Dashboard\CollectionCrudController;
 use Nowo\BreadcrumbKitBundle\EventSubscriber\StorageFailureSubscriber;
 use Nowo\TransactionContract\TransientStorageFailure;
 use Nowo\TransactionDoctrine\Symfony\Conflict\ConflictResponsePolicy;
@@ -81,7 +82,7 @@ final class StorageFailureSubscriberTest extends TestCase
 
     public function testARetryableDbalFailureThatTheRunnerDidNotWrapAnswers409(): void
     {
-        $event = $this->event(new RuntimeException('wrapped', 0, new DeadlockException($this->driverException(), null)), null, 'Nowo\\BreadcrumbKitBundle\\Controller\\Dashboard\\CollectionCrudController::edit', true);
+        $event = $this->event(new RuntimeException('wrapped', 0, new DeadlockException($this->driverException(), null)), null, CollectionCrudController::class.'::edit', true);
         (new StorageFailureSubscriber())->onKernelException($event);
 
         $response = $event->getResponse();
