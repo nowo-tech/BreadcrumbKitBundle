@@ -55,7 +55,11 @@
         "twig/extra-bundle": "^3.12",
         "twig/string-extra": "^3.12"
     },
+    "conflict": {
+        "nowo-tech/instance-settings-bundle": "<1.25"
+    },
     "suggest": {
+        "nowo-tech/instance-settings-bundle": "Serve cache.ttl and web_ui.import_max_bytes from the database (runtime_settings.source: instance_settings, REQ-RUNTIME-004)",
         "phpunit/phpunit": "require-dev: Testing\\BreadcrumbRouteCoverageTrait (every page route has a breadcrumb row)",
         "symfony/framework-bundle": "Profiler data collector (Symfony 7.2+): TemplateAwareDataCollectorInterface lives here.",
         "symfony/web-profiler-bundle": "Registers the Breadcrumb Kit panel in the Symfony profiler (dev)."
@@ -63,6 +67,7 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
         "igor-php/igor-php": "^0.10.0 || ^0.11.0 || ^0.12.0",
+        "nowo-tech/instance-settings-bundle": "^1.25",
         "nowo-tech/phpstan-frankenphp": "^1.4",
         "phpstan/extension-installer": "^1.0",
         "phpstan/phpstan": "^2.0",

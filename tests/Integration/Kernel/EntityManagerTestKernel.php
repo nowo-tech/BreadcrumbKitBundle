@@ -7,6 +7,8 @@ namespace Nowo\BreadcrumbKitBundle\Tests\Integration\Kernel;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Nowo\BreadcrumbKitBundle\NowoBreadcrumbKitBundle;
+use Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface;
+use Nowo\BreadcrumbKitBundle\Tests\Support\MutableConfigProvider;
 use Nowo\FormKitBundle\NowoFormKitBundle;
 use Nowo\UiKitBundle\NowoUiKitBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -35,14 +37,16 @@ final class EntityManagerTestKernel extends Kernel
      * @param bool                 $hostDefaultDriver the host gives its default manager's chain a catch-all default
      *                                                driver (what DoctrineBundle 3.4 `auto_discover_entities` does)
      * @param bool                 $dashboardRoutes   imports the dashboard routes and accepts every CSRF token (HTTP tests)
+     * @param bool                 $mutableSettings   replaces the settings port by the public `test.mutable_settings` service (REQ-RUNTIME-004)
      */
     public function __construct(
         private readonly array $doctrine,
         private readonly array $breadcrumbKit = [],
         private readonly bool $hostDefaultDriver = false,
         private readonly bool $dashboardRoutes = false,
+        private readonly bool $mutableSettings = false,
     ) {
-        $this->cacheKey = hash('xxh128', serialize([$doctrine, $breadcrumbKit, $hostDefaultDriver, $dashboardRoutes]));
+        $this->cacheKey = hash('xxh128', serialize([$doctrine, $breadcrumbKit, $hostDefaultDriver, $dashboardRoutes, $mutableSettings]));
         parent::__construct('test', false);
     }
 
@@ -79,6 +83,15 @@ final class EntityManagerTestKernel extends Kernel
                 {
                     // The HTTP tests post forms without a session: every CSRF token is accepted.
                     $container->setDefinition('security.csrf.token_manager', new Definition(AcceptingCsrfTokenManager::class));
+                }
+            });
+        }
+        if ($this->mutableSettings) {
+            $container->addCompilerPass(new class implements CompilerPassInterface {
+                public function process(ContainerBuilder $container): void
+                {
+                    $container->setDefinition('test.mutable_settings', (new Definition(MutableConfigProvider::class))->setPublic(true));
+                    $container->setAlias(BreadcrumbKitConfigProviderInterface::class, 'test.mutable_settings')->setPublic(true);
                 }
             });
         }

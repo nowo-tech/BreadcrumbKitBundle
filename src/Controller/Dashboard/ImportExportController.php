@@ -10,6 +10,7 @@ use Nowo\BreadcrumbKitBundle\Form\Dashboard\ImportBreadcrumbType;
 use Nowo\BreadcrumbKitBundle\NowoBreadcrumbKitBundle;
 use Nowo\BreadcrumbKitBundle\Service\BreadcrumbExporter;
 use Nowo\BreadcrumbKitBundle\Service\BreadcrumbImporter;
+use Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -33,6 +34,7 @@ final class ImportExportController extends AbstractController
         private readonly int $importMaxBytes,
         private readonly TranslatorInterface $translator,
         private readonly DashboardPages $pages,
+        private readonly ?BreadcrumbKitConfigProviderInterface $settings = null,
     ) {
     }
 
@@ -67,8 +69,10 @@ final class ImportExportController extends AbstractController
             $file = $data['file'] ?? null;
             if ($file instanceof UploadedFile) {
                 $size = $file->getSize();
-                if (false !== $size && $size > $this->importMaxBytes) {
-                    $mb = (string) (int) ($this->importMaxBytes / 1024 / 1024);
+                // REQ-RUNTIME-004: the cap is asked from the settings port on every import.
+                $maxBytes = $this->settings?->current()->importMaxBytes ?? $this->importMaxBytes;
+                if (false !== $size && $size > $maxBytes) {
+                    $mb = (string) (int) ($maxBytes / 1024 / 1024);
                     $this->addFlash('danger', $this->translator->trans('dashboard.flash.import_file_too_large', ['%max%' => $mb], NowoBreadcrumbKitBundle::TRANSLATION_DOMAIN));
 
                     return $this->renderImportResponse($request, $form, $isModal);

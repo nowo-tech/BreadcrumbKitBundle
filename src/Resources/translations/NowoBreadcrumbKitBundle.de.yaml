@@ -292,3 +292,10 @@ demo:
     level_heading: Ebene
     shortcuts: Verknüpfungen
     jump_aria: Admin-Ebenen
+
+settings:
+  breadcrumb_kit:
+    label: "Laufzeiteinstellungen von Breadcrumb Kit"
+    intro: "Lebensdauer des Elementlisten-Caches und größte Importdatei des Dashboards. Ein leeres Feld nutzt die Bundle-Konfiguration."
+    cache_ttl: "Lebensdauer des Elementlisten-Caches (Sekunden, 0–604800; 0 läuft sofort ab)"
+    import_max_bytes: "Größte Importdatei des Dashboards (Bytes, 1024–52428800)"

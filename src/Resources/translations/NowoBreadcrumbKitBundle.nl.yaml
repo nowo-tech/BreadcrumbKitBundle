@@ -292,3 +292,10 @@ demo:
     level_heading: Niveau
     shortcuts: Snelkoppelingen
     jump_aria: Admin-niveaus
+
+settings:
+  breadcrumb_kit:
+    label: "Runtime-instellingen van Breadcrumb Kit"
+    intro: "Levensduur van de itemlijstcache en het grootste importbestand van het dashboard. Laat een veld leeg om de bundleconfiguratie te gebruiken."
+    cache_ttl: "Levensduur van de itemlijstcache (seconden, 0–604800; 0 laat hem direct verlopen)"
+    import_max_bytes: "Grootste importbestand van het dashboard (bytes, 1024–52428800)"

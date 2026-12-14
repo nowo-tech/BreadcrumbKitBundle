@@ -292,3 +292,10 @@ demo:
     level_heading: Nivel
     shortcuts: 'Atajos:'
     jump_aria: Niveles admin
+
+settings:
+  breadcrumb_kit:
+    label: "Ajustes de ejecución de Breadcrumb Kit"
+    intro: "Duración de la caché de la lista de ítems y archivo de importación más grande del panel. Deja un campo vacío para usar la configuración del bundle."
+    cache_ttl: "Duración de la caché de ítems (segundos, 0–604800; 0 la caduca al instante)"
+    import_max_bytes: "Archivo de importación más grande del panel (bytes, 1024–52428800)"

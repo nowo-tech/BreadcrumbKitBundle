@@ -18,8 +18,15 @@ use Nowo\BreadcrumbKitBundle\Security\ConfigurableBreadcrumbKitAccessChecker;
 use Nowo\BreadcrumbKitBundle\Service\BreadcrumbCacheInvalidator;
 use Nowo\BreadcrumbKitBundle\Service\BreadcrumbLoader;
 use Nowo\BreadcrumbKitBundle\Service\ConfiguredLocales;
+use Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface;
+use Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitRuntimeSettingsSection;
+use Nowo\BreadcrumbKitBundle\Settings\ConfiguredBreadcrumbKitConfigProvider;
+use Nowo\BreadcrumbKitBundle\Settings\InstanceSettingsBreadcrumbKitConfigProvider;
 use Nowo\BreadcrumbKitBundle\Twig\BreadcrumbExtension;
+use Nowo\InstanceSettingsBundle\NowoInstanceSettingsBundle;
+use Nowo\InstanceSettingsBundle\Settings\InstanceSettingsInterface;
 use Symfony\Bundle\WebProfilerBundle\WebProfilerBundle;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -36,6 +43,14 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
  */
 final class BreadcrumbKitExtension extends Extension implements PrependExtensionInterface
 {
+    /**
+     * @param string $instanceSettingsInterface InstanceSettings interface (overridable in tests)
+     */
+    public function __construct(
+        private readonly string $instanceSettingsInterface = InstanceSettingsInterface::class,
+    ) {
+    }
+
     /** Container parameter holding `doctrine.entity_manager` (null: the manager that maps the entities), 2.16. */
     public const ENTITY_MANAGER_PARAMETER = 'nowo_breadcrumb_kit.doctrine.entity_manager';
 
@@ -193,6 +208,31 @@ final class BreadcrumbKitExtension extends Extension implements PrependExtension
     }
 
     /**
+     * 2.26 (REQ-RUNTIME-004): the settings port. {@see ConfiguredBreadcrumbKitConfigProvider} reads the processed
+     * configuration; with `runtime_settings.source: instance_settings` the Instance Settings provider and its
+     * `breadcrumb_kit` section are registered on top of it. The alias is set here, so a host alias in its own services
+     * wins.
+     */
+    private function registerConfigProvider(ContainerBuilder $container, string $source, int $cacheTtl, int $importMaxBytes): void
+    {
+        $container->setDefinition(ConfiguredBreadcrumbKitConfigProvider::class, new Definition(ConfiguredBreadcrumbKitConfigProvider::class, [$cacheTtl, $importMaxBytes]));
+        $default = ConfiguredBreadcrumbKitConfigProvider::class;
+        if ('instance_settings' === $source) {
+            if (!interface_exists($this->instanceSettingsInterface)) {
+                throw new InvalidConfigurationException('nowo_breadcrumb_kit.runtime_settings.source is "instance_settings", but nowo-tech/instance-settings-bundle is not installed. Install and enable it, or use source "config".');
+            }
+            $container->setDefinition(InstanceSettingsBreadcrumbKitConfigProvider::class, new Definition(InstanceSettingsBreadcrumbKitConfigProvider::class, [
+                new Reference(InstanceSettingsInterface::class),
+                new Reference(ConfiguredBreadcrumbKitConfigProvider::class),
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ]));
+            $container->setDefinition(BreadcrumbKitRuntimeSettingsSection::class, (new Definition(BreadcrumbKitRuntimeSettingsSection::class))->addTag(NowoInstanceSettingsBundle::SECTION_TAG));
+            $default = InstanceSettingsBreadcrumbKitConfigProvider::class;
+        }
+        $container->setAlias(BreadcrumbKitConfigProviderInterface::class, $default)->setPublic(true);
+    }
+
+    /**
      * The processed deprecated dashboard.* keys, the only ones prepend() needs. prepend() sees the raw host config,
      * where any other key may still be a "%parameter%" or env placeholder (e.g. locales: '%kernel.enabled_locales%',
      * defined by FrameworkExtension::load() after prepend), so the rest of the tree is not processed here.
@@ -240,6 +280,12 @@ final class BreadcrumbKitExtension extends Extension implements PrependExtension
         $container->setParameter(Configuration::ALIAS.'.default_locale_resolved', ConfiguredLocales::defaultLocale($runtimeLocales ? [] : $locales, $defaultLocale));
         $container->setParameter(Configuration::ALIAS.'.default_collection', $config['default_collection']);
         $container->setParameter(Configuration::ALIAS.'.cache.ttl', (int) $config['cache']['ttl']);
+        $this->registerConfigProvider(
+            $container,
+            (string) $config['runtime_settings']['source'],
+            (int) $config['cache']['ttl'],
+            (int) ($config['web_ui']['import_max_bytes'] ?? Configuration::DEFAULT_IMPORT_MAX_BYTES),
+        );
 
         $presentation = \is_array($config['presentation'] ?? null) ? $config['presentation'] : [];
         $defaultHomeIcon = $presentation['home_icon'] ?? null;

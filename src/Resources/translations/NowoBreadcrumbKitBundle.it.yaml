@@ -292,3 +292,10 @@ demo:
     level_heading: Livello
     shortcuts: Scorciatoie
     jump_aria: Livelli admin
+
+settings:
+  breadcrumb_kit:
+    label: "Impostazioni di esecuzione di Breadcrumb Kit"
+    intro: "Durata della cache dell'elenco di voci e file di importazione più grande del pannello. Lascia un campo vuoto per usare la configurazione del bundle."
+    cache_ttl: "Durata della cache dell'elenco di voci (secondi, 0–604800; 0 la fa scadere subito)"
+    import_max_bytes: "File di importazione più grande del pannello (byte, 1024–52428800)"

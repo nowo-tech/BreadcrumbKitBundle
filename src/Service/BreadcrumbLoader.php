@@ -15,6 +15,7 @@ use Nowo\BreadcrumbKitBundle\Profiler\BreadcrumbProfilerRecorder;
 use Nowo\BreadcrumbKitBundle\Repository\BreadcrumbCollectionRepository;
 use Nowo\BreadcrumbKitBundle\Repository\BreadcrumbItemRepository;
 use Nowo\BreadcrumbKitBundle\Security\BreadcrumbIconSanitizer;
+use Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -52,6 +53,7 @@ final readonly class BreadcrumbLoader implements BreadcrumbLoaderInterface
         private array $paramMapAttributes = [],
         private LoggerInterface $logger = new NullLogger(),
         private ?BreadcrumbCurrentLabelProviderInterface $currentLabel = null,
+        private ?BreadcrumbKitConfigProviderInterface $settings = null,
     ) {
     }
 
@@ -432,7 +434,8 @@ final readonly class BreadcrumbLoader implements BreadcrumbLoaderInterface
         if ($this->cachePool instanceof CacheItemPoolInterface) {
             $cacheItem = $this->cachePool->getItem($cacheKey);
             $cacheItem->set($rows);
-            $cacheItem->expiresAfter($this->cacheTtl);
+            // REQ-RUNTIME-004: the lifetime is asked from the settings port on every write (never fixed at container build).
+            $cacheItem->expiresAfter($this->settings?->current()->cacheTtl ?? $this->cacheTtl);
             $this->cachePool->save($cacheItem);
         }
 

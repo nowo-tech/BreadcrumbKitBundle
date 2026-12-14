@@ -292,3 +292,10 @@ demo:
     level_heading: Niveau
     shortcuts: Raccourcis
     jump_aria: Niveaux admin
+
+settings:
+  breadcrumb_kit:
+    label: "Paramètres d'exécution de Breadcrumb Kit"
+    intro: "Durée du cache de la liste d'éléments et plus gros fichier d'import du tableau de bord. Laissez un champ vide pour utiliser la configuration du bundle."
+    cache_ttl: "Durée du cache de la liste d'éléments (secondes, 0–604800 ; 0 l'expire aussitôt)"
+    import_max_bytes: "Plus gros fichier d'import du tableau de bord (octets, 1024–52428800)"

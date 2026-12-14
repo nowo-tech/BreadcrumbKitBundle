@@ -15,6 +15,8 @@ use Nowo\BreadcrumbKitBundle\Repository\BreadcrumbCollectionRepository;
 use Nowo\BreadcrumbKitBundle\Repository\BreadcrumbItemRepository;
 use Nowo\BreadcrumbKitBundle\Service\BreadcrumbLoader;
 use Nowo\BreadcrumbKitBundle\Service\BreadcrumbUrlResolverInterface;
+use Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfig;
+use Nowo\BreadcrumbKitBundle\Tests\Support\MutableConfigProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -403,6 +405,46 @@ final class BreadcrumbLoaderTest extends TestCase
         );
 
         self::assertSame('Fresh', $loader->loadTrailView('default', '')->nodes[0]->label);
+    }
+
+    public function testCacheLifetimeIsAskedFromTheSettingsPortOnEveryWrite(): void
+    {
+        $collection = $this->collectionWithId(10);
+        $item = $this->itemWithId(1, $collection, null, 'home', 'Fresh');
+        $item->setLinkEnabled(false);
+
+        $lifetimes = [];
+        $cacheItem = $this->createMock(CacheItemInterface::class);
+        $cacheItem->method('isHit')->willReturn(false);
+        $cacheItem->method('expiresAfter')->willReturnCallback(static function (mixed $ttl) use (&$lifetimes, $cacheItem): CacheItemInterface {
+            $lifetimes[] = $ttl;
+
+            return $cacheItem;
+        });
+        $cachePool = $this->createMock(CacheItemPoolInterface::class);
+        $cachePool->method('getItem')->willReturn($cacheItem);
+
+        $colRepo = $this->createMock(BreadcrumbCollectionRepository::class);
+        $colRepo->method('findOneByCodeAndContextKey')->willReturn($collection);
+        $itemRepo = $this->createMock(BreadcrumbItemRepository::class);
+        $itemRepo->method('findAllForCollection')->willReturn([$item]);
+
+        $request = Request::create('/');
+        $request->attributes->set('_route', 'home');
+        $request->attributes->set('_route_params', []);
+        $stack = new RequestStack();
+        $stack->push($request);
+
+        $provider = new MutableConfigProvider(new BreadcrumbKitConfig(45, 4096));
+        $loader = new BreadcrumbLoader($colRepo, $itemRepo, $this->createMock(BreadcrumbUrlResolverInterface::class), $stack, 'en', $cachePool, 30, settings: $provider);
+
+        $loader->loadTrailView('default', '');
+        // An admin saves another value: the very next write uses it, the loader is not rebuilt (worker mode).
+        $provider->config = new BreadcrumbKitConfig(99, 4096);
+        $loader->loadTrailView('default', '');
+
+        self::assertSame([45, 99], $lifetimes, 'the port wins over the constructor value (30)');
+        self::assertSame(2, $provider->calls);
     }
 
     public function testFindMatchingItemForCurrentRequestReturnsEntity(): void
