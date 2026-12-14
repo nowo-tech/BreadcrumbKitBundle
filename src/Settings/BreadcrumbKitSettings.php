@@ -61,6 +61,13 @@ final class BreadcrumbKitSettings
      */
     public static function runtimeKeys(): array
     {
-        return \array_keys(\array_filter(self::SETTINGS, static fn (array $setting): bool => self::SOURCE_PORT === $setting['source']));
+        $keys = [];
+        foreach (self::SETTINGS as $key => $setting) {
+            if (self::SOURCE_PORT === $setting['source']) {
+                $keys[] = $key;
+            }
+        }
+
+        return $keys;
     }
 }

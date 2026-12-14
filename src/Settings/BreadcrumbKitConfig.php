@@ -25,7 +25,16 @@ final readonly class BreadcrumbKitConfig
 
     public function __construct(int $cacheTtl = self::DEFAULT_CACHE_TTL, int $importMaxBytes = self::DEFAULT_IMPORT_MAX_BYTES)
     {
-        $this->cacheTtl = \max(self::MIN_CACHE_TTL, \min(self::MAX_CACHE_TTL, $cacheTtl));
-        $this->importMaxBytes = \max(self::MIN_IMPORT_MAX_BYTES, \min(self::MAX_IMPORT_MAX_BYTES, $importMaxBytes));
+        $this->cacheTtl = self::clamp($cacheTtl, self::MIN_CACHE_TTL, self::MAX_CACHE_TTL);
+        $this->importMaxBytes = self::clamp($importMaxBytes, self::MIN_IMPORT_MAX_BYTES, self::MAX_IMPORT_MAX_BYTES);
+    }
+
+    private static function clamp(int $value, int $min, int $max): int
+    {
+        if ($value < $min) {
+            return $min;
+        }
+
+        return $value > $max ? $max : $value;
     }
 }
