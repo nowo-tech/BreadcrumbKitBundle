@@ -89,6 +89,12 @@
 
 ## To 2.26.0
 
+From **2.25.2**:
+
+```bash
+composer update nowo-tech/breadcrumb-kit-bundle
+```
+
 Runtime settings (REQ-RUNTIME-004). Nothing is required: without any change `cache.ttl` and `web_ui.import_max_bytes`
 come from the configuration as in 2.25.
 
