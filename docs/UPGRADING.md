@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 2.26.0](#to-2260)
 - [To 2.25.2](#to-2252)
 - [To 2.25.1](#to-2251)
 - [To 2.25.0](#to-2250)
@@ -85,6 +86,24 @@
 - [General upgrade steps (any version)](#general-upgrade-steps-any-version)
 
 ## Unreleased
+
+## To 2.26.0
+
+Runtime settings (REQ-RUNTIME-004). Nothing is required: without any change `cache.ttl` and `web_ui.import_max_bytes`
+come from the configuration as in 2.25.
+
+To serve them from the database, install `nowo-tech/instance-settings-bundle` `^1.25` and set:
+
+```yaml
+nowo_breadcrumb_kit:
+    runtime_settings:
+        source: instance_settings
+```
+
+The `breadcrumb_kit` section then holds `cache_ttl` and `import_max_bytes`; a field left empty keeps the configured
+value. To use your own store, alias `Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface` to your
+service. A configured `cache.ttl` above 604800 or `web_ui.import_max_bytes` above 52428800 is now clamped to that value.
+See [CONFIGURATION](CONFIGURATION.md#runtime-settings-req-runtime-004).
 
 ## To 2.25.2
 

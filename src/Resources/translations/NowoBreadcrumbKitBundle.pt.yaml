@@ -292,3 +292,10 @@ demo:
     level_heading: Nível
     shortcuts: Atalhos
     jump_aria: Níveis admin
+
+settings:
+  breadcrumb_kit:
+    label: "Definições de execução do Breadcrumb Kit"
+    intro: "Duração da cache da lista de itens e maior ficheiro de importação do painel. Deixe um campo vazio para usar a configuração do bundle."
+    cache_ttl: "Duração da cache da lista de itens (segundos, 0–604800; 0 expira de imediato)"
+    import_max_bytes: "Maior ficheiro de importação do painel (bytes, 1024–52428800)"

@@ -56,3 +56,4 @@ services:
     tags: ['controller.service_arguments', 'container.service_subscriber']
     arguments:
       $importMaxBytes: '%nowo_breadcrumb_kit.dashboard.import_max_bytes%'
+      $settings: '@Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface'

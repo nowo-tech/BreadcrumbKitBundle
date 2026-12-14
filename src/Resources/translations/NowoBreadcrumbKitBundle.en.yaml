@@ -293,3 +293,10 @@ demo:
     level_heading: Level
     shortcuts: Shortcuts
     jump_aria: Admin levels
+
+settings:
+  breadcrumb_kit:
+    label: "Breadcrumb Kit runtime settings"
+    intro: "Item-list cache lifetime and the largest dashboard import file. Leave a field empty to use the bundle configuration."
+    cache_ttl: "Item-list cache lifetime (seconds, 0–604800; 0 expires at once)"
+    import_max_bytes: "Largest dashboard import file (bytes, 1024–52428800)"

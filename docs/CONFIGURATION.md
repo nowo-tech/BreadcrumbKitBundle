@@ -13,6 +13,9 @@ Configuration root key: `nowo_breadcrumb_kit` (see `Nowo\BreadcrumbKitBundle\Dep
   - [Deprecated dashboard keys](#deprecated-dashboard-keys)
   - [Twig helper](#twig-helper)
 - [Example](#example)
+- [Runtime settings (REQ-RUNTIME-004)](#runtime-settings-req-runtime-004)
+  - [Settings table](#settings-table)
+  - [Serving them from the database](#serving-them-from-the-database)
 
 ## Reference
 
@@ -24,7 +27,7 @@ Configuration root key: `nowo_breadcrumb_kit` (see `Nowo\BreadcrumbKitBundle\Dep
 | `doctrine.table_prefix` | `string` | `''` | Prefix for table names (`dashboard_breadcrumb_collection`, `dashboard_breadcrumb_item`). |
 | `conflict_response.status` | `null\|409\|503` | `null` | **2.23.** Status of the answer to a lock conflict of a write (deadlock, lock wait timeout, serialization failure), with `Retry-After` and `CONFLICT_001` (or `CONFLICT_002` without `Retry-After` when part was committed). `null` = `nowo_transaction_doctrine.conflict_response.status` when that bundle is registered, else 409. `503` keeps the 2.20 to 2.22 status. See [CONCURRENCY](CONCURRENCY.md). |
 | `conflict_response.error_page` | `bool` | `false` | **2.23.** `true`: render the conflict through your error page (an `HttpException` with the status and `Retry-After`, no code in the body) instead of the platform answer (JSON with `code`, or the "try again" page). |
-| `cache.ttl` | `int` | `60` | TTL in seconds for the PSR-6 cache of serialized breadcrumb items (0 disables TTL semantics per pool). |
+| `cache.ttl` | `int` | `60` | TTL in seconds for the PSR-6 cache of serialized breadcrumb items (0 disables TTL semantics per pool). Since 2.26 asked from the [settings port](#runtime-settings-req-runtime-004) on every cache write (clamped to 0..604800). |
 | `cache.pool` | `string` | `cache.app` | PSR-6 cache pool service id. Empty string keeps the loader without a pool (no item-list cache); an id that does not exist in the container also disables the cache. Entries are deleted automatically on Doctrine writes (dashboard, import); raw SQL changes wait for `cache.ttl`. |
 | `locales` | `string[]\|string` | `[]` | Supported locales for resolving labels from JSON translations on items, and the tabs of the item form's label translations (2.8; empty: FormKit's locales, i.e. `framework.enabled_locales`). A literal list, or a parameter / env var holding one (`'%app.locales%'`, `'%kernel.enabled_locales%'`, `'%env(json:APP_LOCALES)%'`); see [Locales from a parameter or env var](#locales-from-a-parameter-or-env-var). |
 | `default_locale` | `string\|null` | `null` | Fallback locale; if null and `locales` is non-empty, the first locale is used. |
@@ -39,7 +42,8 @@ Configuration root key: `nowo_breadcrumb_kit` (see `Nowo\BreadcrumbKitBundle\Dep
 | `web_ui.path_prefix` | `string` | `/breadcrumb-kit-admin` | URL prefix of the dashboard routes (leading slash, no trailing slash). Parameter `%nowo_breadcrumb_kit.web_ui.path_prefix%` (also `%nowo_breadcrumb_kit.dashboard.path_prefix%`, kept for existing routing imports). |
 | `web_ui.layout_template` | `string\|null` | `null` | Per-bundle layout of the dashboard pages; `null` = `nowo_ui_kit.layouts.admin` (UiKit page contract, REQ-UI-003). The layout must render the UiKit canonical blocks; a 1.x layout that only defines `nowo_breadcrumb_kit_content` is wrapped by a deprecated bridge (see [UPGRADING](UPGRADING.md#template-contract)). |
 | `web_ui.templates.<page>` | `array<string,string>` | `{}` | Per-page template override: `collections_index`, `collection_form`, `collection_delete`, `items_index`, `item_form`, `item_delete`, `import` (see [TEMPLATES](TEMPLATES.md)). Unknown pages fail at container build. |
-| `web_ui.import_max_bytes` | `int` | `2097152` | Maximum JSON upload size for the dashboard import (default 2 MiB). |
+| `web_ui.import_max_bytes` | `int` | `2097152` | Maximum JSON upload size for the dashboard import (default 2 MiB). Since 2.26 asked from the [settings port](#runtime-settings-req-runtime-004) on every import (clamped to 1024..52428800). |
+| `runtime_settings.source` | `config\|instance_settings` | `config` | **2.26 (REQ-RUNTIME-004, env-only).** Where the runtime settings come from, see [Runtime settings](#runtime-settings-req-runtime-004). |
 | `web_ui.pagination.enabled` | `bool` | `true` | Paginate the collections and items lists. |
 | `web_ui.pagination.per_page` | `int` | `20` | Rows per page (1–500). |
 | `web_ui.header_actions` | `string` | `buttons` | `buttons`: one button per header action. `page_actions`: the header actions of the collections and items lists are items of UiKit's page-actions menu (split header, no filled primary button); a host compact header reads the same `PageHeader::$actions`. UiKit 2.21+. |
@@ -231,3 +235,63 @@ nowo_breadcrumb_kit:
         query_param: null
         access_services: []
 ```
+
+## Runtime settings (REQ-RUNTIME-004)
+
+Since 2.26 the two env-style settings that are not security controls are served by one port,
+`Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface::current(): BreadcrumbKitConfig`. The loader
+asks it on every item-list cache write and the dashboard import controller on every import, never when the container is
+built, so a value saved in the database applies to the next use without a cache clear or a worker restart (FrankenPHP
+worker mode, no kernel reset). `BreadcrumbKitConfig` clamps every value to the ranges below: a provider is never
+trusted. The same list is exposed in code as `BreadcrumbKitSettings::SETTINGS` / `settings()`, and
+`BreadcrumbKitSettings::runtimeKeys()` lists the keys the port serves.
+
+### Settings table
+
+**Served by the port (may come from the database).** The key is the Instance Settings field of the `breadcrumb_kit`
+section.
+
+| Key | Configuration | Type and range | Default | Secret | Env-only |
+| --- | --- | --- | --- | --- | --- |
+| `cache_ttl` | `cache.ttl` | int, 0..604800 s (a stored non-integer falls back to the configured value) | `60` | no | no |
+| `import_max_bytes` | `web_ui.import_max_bytes` (and the deprecated `dashboard.import_max_bytes` alias) | int, 1024..52428800 bytes (the PHP upload limits still apply) | `2097152` | no | no |
+
+**Env-only (rule 6): read when the container is built, never from the database.** The bundle owns no secret and makes
+no outbound request.
+
+| Key | Why env-only |
+| --- | --- |
+| `runtime_settings.source` | selects the provider (wiring) |
+| `cache.pool` | selects which service the loader gets (wiring) |
+| `doctrine.*`, `project` | database wiring: connection, entity manager, table prefix |
+| `conflict_response.*` | how the lock-conflict answer is wired |
+| `security.*`, `link_access_checker`, `inline_edit.*` | security controls: who may use the dashboard and the inline editor |
+| `web_ui.enabled`, `web_ui.path_prefix`, `web_ui.layout_template`, `web_ui.templates.*` | existence of routes and templates |
+| `locales`, `default_locale`, `default_collection`, `param_map.attributes` | resolved when the container is built (locales may already be a runtime `%env()%`) |
+
+The purely visual options (`presentation.*`, `web_ui.pagination.*`, `web_ui.header_actions`, `web_ui.dialog_sizes.*`) are
+not env-style settings and stay in configuration in this release.
+
+### Serving them from the database
+
+- **Do nothing**: the configuration (and the `%env()%` values in it) serves the settings, exactly as in 2.25.
+- **Instance Settings** (`nowo-tech/instance-settings-bundle` `^1.25` installed and enabled):
+
+  ```yaml
+  nowo_breadcrumb_kit:
+      runtime_settings:
+          source: instance_settings
+  ```
+
+  The `breadcrumb_kit` section appears in the settings admin (7 languages). A field left empty falls back to the
+  configuration; a stored value outside its range is clamped; a store that cannot be read falls back to the
+  configuration (the warning carries the exception class only). Without the bundle the build fails.
+- **Your own store**: alias the port to your service (no other override is needed):
+
+  ```yaml
+  services:
+      Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface: '@App\Breadcrumb\DbBreadcrumbKitConfigProvider'
+  ```
+
+  Return a `BreadcrumbKitConfig`; the bundle clamps it again. Keep the implementation worker-safe: no memo across
+  requests, or reset it on `kernel.reset`.

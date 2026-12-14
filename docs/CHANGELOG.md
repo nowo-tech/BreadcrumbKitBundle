@@ -77,6 +77,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Runtime settings through a provider port (REQ-RUNTIME-004): `Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfigProviderInterface::current(): BreadcrumbKitConfig`
+  serves `cache.ttl` and `web_ui.import_max_bytes`. `BreadcrumbLoader` asks it on every item-list cache write and the
+  dashboard import controller on every import, so a value saved in the database applies to the next use without a cache
+  clear or a worker restart. `BreadcrumbKitConfig` clamps every value (`cache.ttl` 0..604800, `import_max_bytes`
+  1024..52428800).
+- `ConfiguredBreadcrumbKitConfigProvider` (default: the bundle configuration, the 2.25 behaviour) and, with the new
+  env-only `runtime_settings.source: instance_settings`, `InstanceSettingsBreadcrumbKitConfigProvider` and the
+  `breadcrumb_kit` Instance Settings section (7 languages). A host can alias the port to its own provider instead.
+- `BreadcrumbKitSettings::SETTINGS` / `settings()` / `runtimeKeys()`: every env-style setting with its type, default,
+  secret flag and env-only flag; docs/CONFIGURATION.md has the same table.
+- `conflict` with `nowo-tech/instance-settings-bundle` < 1.25 and a `suggest` entry for it.
+- `BreadcrumbLoader` and `ImportExportController` take an optional trailing `?BreadcrumbKitConfigProviderInterface
+  $settings` constructor argument; without it the constructor values apply as before (no BC break).
+
 ### Fixed
 
 - Tests: CI is green again with symfony/routing 7.4.26 / 8.1.x / 8.2.1 and PHPStan 2.4. Since symfony/routing 7.4.26

@@ -10,6 +10,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Nowo\BreadcrumbKitBundle\Controller\Dashboard\ImportExportController;
 use Nowo\BreadcrumbKitBundle\Entity\BreadcrumbCollection;
 use Nowo\BreadcrumbKitBundle\Entity\BreadcrumbItem;
+use Nowo\BreadcrumbKitBundle\Settings\BreadcrumbKitConfig;
+use Nowo\BreadcrumbKitBundle\Tests\Support\MutableConfigProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -396,14 +398,14 @@ final class DashboardReadsKernelTest extends TestCase
     /**
      * @param array<string, mixed> $breadcrumbKit
      */
-    private function boot(array $breadcrumbKit = []): void
+    private function boot(array $breadcrumbKit = [], bool $mutableSettings = false): void
     {
         $file = \sprintf('%s/nowo_breadcrumb_kit_reads_%d_%s.sqlite', sys_get_temp_dir(), (int) getmypid(), hash('xxh128', (string) $this->name().serialize($breadcrumbKit)));
         if (is_file($file)) {
             unlink($file);
         }
         $this->files[] = $file;
-        $this->kernel = new EntityManagerTestKernel(['dbal' => ['url' => 'sqlite:///'.$file], 'orm' => ['auto_mapping' => true]], $breadcrumbKit, false, true);
+        $this->kernel = new EntityManagerTestKernel(['dbal' => ['url' => 'sqlite:///'.$file], 'orm' => ['auto_mapping' => true]], $breadcrumbKit, false, true, $mutableSettings);
         $this->kernel->boot();
         $container = $this->kernel->getContainer()->get('test.service_container');
         self::assertInstanceOf(ContainerInterface::class, $container);
@@ -521,5 +523,30 @@ final class DashboardReadsKernelTest extends TestCase
 
         self::assertSame(302, $response->getStatusCode());
         self::assertSame(1, (int) $this->manager->getConnection()->fetchOne("SELECT COUNT(*) FROM dashboard_breadcrumb_collection WHERE code = 'fallback'"));
+    }
+
+    /**
+     * REQ-RUNTIME-004: the import cap is asked from the settings port on every import (no rebuild, no cache clear).
+     */
+    public function testTheImportCapComesFromTheSettingsPortOnEveryImport(): void
+    {
+        $this->boot(['web_ui' => ['enabled' => true, 'path_prefix' => '/admin/breadcrumbs']], mutableSettings: true);
+        $this->seed();
+        $container = $this->kernel?->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $provider = $container->get('test.mutable_settings');
+        self::assertInstanceOf(MutableConfigProvider::class, $provider);
+        $json = str_pad('{"collection":{"code":"capped","contextKey":""},"items":[]}', 3000, ' ');
+
+        // 3000 bytes against a cap of 1024: the form is shown again, nothing is imported.
+        $provider->config = new BreadcrumbKitConfig(60, 1024);
+        self::assertSame(200, $this->import($json, 'skip_existing')->getStatusCode());
+        self::assertSame(0, (int) $this->manager->getConnection()->fetchOne("SELECT COUNT(*) FROM dashboard_breadcrumb_collection WHERE code = 'capped'"));
+
+        // The admin raises the cap: the very next import goes through, in the same kernel.
+        $provider->config = new BreadcrumbKitConfig(60, 8192);
+        self::assertSame(302, $this->import($json, 'skip_existing')->getStatusCode());
+        self::assertSame(1, (int) $this->manager->getConnection()->fetchOne("SELECT COUNT(*) FROM dashboard_breadcrumb_collection WHERE code = 'capped'"));
+        self::assertSame(2, $provider->calls);
     }
 }

@@ -58,6 +58,11 @@ When the dashboard is enabled, HTTP endpoints are registered; protect `web_ui.pa
 - Never enable `security.allow_unauthenticated` outside local demos.
 - Use a dedicated cache pool with appropriate TTL for production.
 - Prefer least-privilege DB credentials for the application.
+- **Runtime settings (2.26, REQ-RUNTIME-004)**: only `cache.ttl` and `web_ui.import_max_bytes` may come from the
+  database; both are clamped (cache lifetime at most 7 days, import file at most 50 MiB, at least 1 KiB) and none is a
+  secret or an outbound endpoint. Env-only, never from the database: `runtime_settings.source`, `security.*`,
+  `link_access_checker`, `inline_edit.*`, `doctrine.*`, route and template wiring. A store error is logged with the
+  exception class only and the configured values apply.
 
 ## Content Security Policy (CSP)
 
