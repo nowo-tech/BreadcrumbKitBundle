@@ -2,8 +2,8 @@
 
 **Baseline spec**: [`spec.md`](spec.md)  
 **Package**: `nowo-tech/breadcrumb-kit-bundle`  
-**Last audited**: 2026-11-25 (REQ sweeps: 2.13–2.20 additions mapped 2026-11-16; 2.23–2.24 and validator catalogues 2026-11-22)  
-**Audit**: `git ls-files src | wc -l` → **137** (matches summary total; earlier category counts were recorded before the Twig views were split, the total now counts every tracked `src/` file)
+**Last audited**: 2026-12-17 (2.26 runtime settings mapped); 2026-11-25 (REQ sweeps: 2.13–2.20 additions mapped 2026-11-16; 2.23–2.24 and validator catalogues 2026-11-22)  
+**Audit**: `git ls-files src | wc -l` → **143** (matches summary total; earlier category counts were recorded before the Twig views were split, the total now counts every tracked `src/` file)
 
 ## Symfony config
 
@@ -251,6 +251,17 @@ BreadcrumbKit prepends FormKit profile `breadcrumb_kit` and may seed FormKit/UiK
 | `Resources/translations/validators.nl.yaml` | Additions 2.23–2.24 | FR-I18N-002 |
 | `Resources/translations/validators.pt.yaml` | Additions 2.23–2.24 | FR-I18N-002 |
 
+## Additions 2.26 (runtime settings, REQ-RUNTIME-004)
+
+| Source file | Spec section | Requirement IDs |
+| --- | --- | --- |
+| `Settings/BreadcrumbKitConfigProviderInterface.php` | Additions 2.26 | FR-RT-001 |
+| `Settings/BreadcrumbKitConfig.php` | Additions 2.26 | FR-RT-001 |
+| `Settings/BreadcrumbKitSettings.php` | Additions 2.26 | FR-RT-001 |
+| `Settings/ConfiguredBreadcrumbKitConfigProvider.php` | Additions 2.26 | FR-RT-002 |
+| `Settings/InstanceSettingsBreadcrumbKitConfigProvider.php` | Additions 2.26 | FR-RT-002 |
+| `Settings/BreadcrumbKitRuntimeSettingsSection.php` | Additions 2.26 | FR-RT-002 |
+
 ## Coverage summary
 
 | Category | Files | Mapped |
@@ -275,4 +286,5 @@ BreadcrumbKit prepends FormKit profile `breadcrumb_kit` and may seed FormKit/UiK
 | Twig views — dashboard | 13 | 13 |
 | Additions 2.13–2.20 | 20 | 20 |
 | Additions 2.23–2.24 and validator messages | 9 | 9 |
-| **Total production sources** | **137** | **137** |
+| Additions 2.26 (runtime settings) | 6 | 6 |
+| **Total production sources** | **143** | **143** |

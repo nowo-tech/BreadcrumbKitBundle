@@ -133,10 +133,12 @@ Dashboard look-and-feel composes **UiKitBundle**; dashboard Symfony forms compos
 - **FR-UI-003**: `HeaderActionsPlacement` (`web_ui.header_actions`) places the header actions of the dashboard lists (New, Export, Import, Config) (2.24).
 - **FR-WORKER-002**: `ConflictResponsePass` wires the conflict answer of `StorageFailureSubscriber` once every extension is loaded: 409 with `CONFLICT_001/002` and `X-Conflict-Code` through the transaction-doctrine responder (2.23, REQ-RUNTIME-003).
 - **FR-I18N-002**: Seven `validators.<locale>.yaml` catalogues carry the constraint messages (validators domain, REQ-I18N-003) for the same locales as FR-I18N-001.
+- **FR-RT-001** (2.26, REQ-RUNTIME-004): one port, `Settings\BreadcrumbKitConfigProviderInterface::current(): BreadcrumbKitConfig`, supplies the env-style settings (`cache.ttl`, `web_ui.import_max_bytes`); `BreadcrumbKitConfig` clamps every value to its range and `BreadcrumbKitSettings::SETTINGS` lists the declared keys (the table in `docs/CONFIGURATION.md`).
+- **FR-RT-002** (2.26): `ConfiguredBreadcrumbKitConfigProvider` is the default (bundle configuration and `%env()%` values, the 2.25 behaviour); `runtime_settings.source: instance_settings` selects `InstanceSettingsBreadcrumbKitConfigProvider` over the `breadcrumb_kit` Instance Settings section (`BreadcrumbKitRuntimeSettingsSection`), an empty field falling back to the configuration. Values are read on every use.
 
 ## Success Criteria
 
-- **SC-001**: **137/137** production files under `src/` mapped in [`code-inventory.md`](code-inventory.md).
+- **SC-001**: **143/143** production files under `src/` mapped in [`code-inventory.md`](code-inventory.md).
 - **SC-002**: Config keys match `docs/CONFIGURATION.md` (incl. UiKit / FormKit prepend notes).
 - **SC-003**: QA/CI green (`make release-check` / PHPUnit / PHPStan / coverage floor).
 - **SC-004**: Hosts registering the dashboard can resolve UiKit macros/CSS and FormKit profile `breadcrumb_kit` without forking BreadcrumbKit form PHP for basic field chrome.
