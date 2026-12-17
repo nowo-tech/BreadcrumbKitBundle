@@ -8,6 +8,7 @@
 - [Collapse on narrow screens](#collapse-on-narrow-screens)
 - [Console commands](#console-commands)
 - [Trail enrichers (events)](#trail-enrichers-events)
+  - [Changing labels without rebuilding the view (2.22)](#changing-labels-without-rebuilding-the-view-222)
 - [Standard Symfony host](#standard-symfony-host)
 - [Using it from a DDD / hexagonal application](#using-it-from-a-ddd--hexagonal-application)
 - [Overriding templates and translations](#overriding-templates-and-translations)
