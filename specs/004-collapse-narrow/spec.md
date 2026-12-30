@@ -4,7 +4,7 @@
 **Status**: Implemented (v2.6.0)  
 **Created**: 2026-10-16  
 **Depends on**: [`001-baseline`](../001-baseline/spec.md)  
-**Upstream request**: symfony-beacon — GitHub-style breadcrumbs on phones
+**Upstream request**: the host application — GitHub-style breadcrumbs on phones
 
 ---
 

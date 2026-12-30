@@ -140,7 +140,7 @@ From **2.24.0**:
 composer update nowo-tech/breadcrumb-kit-bundle
 ```
 
-- Requires `nowo-tech/ui-kit-bundle` **^2.66** (form actions order, Beacon UX-017): forms and dialogs put Cancel first,
+- Requires `nowo-tech/ui-kit-bundle` **^2.66** (form actions order, the host application UX-017): forms and dialogs put Cancel first,
   then the primary. A host override of `bk_form_actions` keeps its own order; an override of only `bk_form_cancel` or
   `bk_form_submit` now renders Cancel first.
 
@@ -719,7 +719,7 @@ composer update nowo-tech/breadcrumb-kit-bundle
 php bin/console cache:clear
 ```
 
-- If you copied dashboard pages under `templates/bundles/NowoBreadcrumbKitBundle/` only to change classes, modal markup, pagination or button order, replace them with `dashboard.classes`, `dashboard.partials`, `dashboard.collections_view`, `dashboard.row_actions_position`, `dashboard.cancel_first`, `dashboard.ui_kit_stylesheet` and a layout that pulls `block('bk_page_actions')` (see [USAGE — Customising the admin chrome](USAGE.md#customising-the-admin-chrome)).
+- If you copied dashboard pages under `templates/bundles/NowoBreadcrumbKitBundle/` only to change classes, modal markup, pagination or button order, replace them with `dashboard.classes`, `dashboard.partials`, `dashboard.collections_view`, `dashboard.row_actions_position`, `dashboard.cancel_first`, `dashboard.ui_kit_stylesheet` and a layout that pulls `block('bk_page_actions')` (see [USAGE — Customising the admin chrome](USAGE.md#customising-the-dashboard)).
 - A remaining override can now extend the original: `{% extends '@!NowoBreadcrumbKitBundle/dashboard/collection/index.html.twig' %}` and redefine blocks only.
 - Copies of `_dashboard_modals.html.twig` keep working; the stock file now renders `dashboard/_modal_shell.html.twig` (same markup).
 - The deprecated `window.__breadcrumbKitDashboard` / `window.breadcrumbKitI18n` fallback in `dashboard.js` is still honoured in 2.4.0 (minor release); it will be removed in the next major.

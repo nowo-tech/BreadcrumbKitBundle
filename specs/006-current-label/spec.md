@@ -4,7 +4,7 @@
 **Status**: Implemented (Unreleased, target 2.17.0)  
 **Created**: 2026-11-11  
 **Depends on**: [`001-baseline`](../001-baseline/spec.md)  
-**Upstream request**: symfony-beacon — a Wiki page shows the item label "Page" instead of the page title
+**Upstream request**: the host application — a Wiki page shows the item label "Page" instead of the page title
 
 ---
 

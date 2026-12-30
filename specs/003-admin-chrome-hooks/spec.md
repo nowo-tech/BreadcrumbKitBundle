@@ -4,13 +4,13 @@
 **Status**: Implemented (v2.4.0)  
 **Created**: 2026-10-13  
 **Depends on**: [`002-enhancements`](../002-enhancements/spec.md)  
-**Upstream request**: symfony-beacon spec 134 FR-010 (kit upstream improvements)
+**Upstream request**: host application spec 134 FR-010 (kit upstream improvements)
 
 ---
 
 ## Summary
 
-Hosts that embed the dashboard in their own admin (Beacon: Tailwind tokens, `<dialog>` modals, page header with actions, UiKit `row_actions_display`) had to copy eight dashboard templates (~570 lines) to change *chrome only*. This release exposes that chrome as configuration, partial paths, Twig blocks and a small layout contract, so the copies can be deleted. Behaviour (routes, CSRF ids, modal ids, `btn-bk-*`, `data-bk-*`, `dashboard.js`) does not move.
+Hosts that embed the dashboard in their own admin (the host application: Tailwind tokens, `<dialog>` modals, page header with actions, UiKit `row_actions_display`) had to copy eight dashboard templates (~570 lines) to change *chrome only*. This release exposes that chrome as configuration, partial paths, Twig blocks and a small layout contract, so the copies can be deleted. Behaviour (routes, CSRF ids, modal ids, `btn-bk-*`, `data-bk-*`, `dashboard.js`) does not move.
 
 ## User scenarios
 
@@ -35,12 +35,12 @@ Hosts that embed the dashboard in their own admin (Beacon: Tailwind tokens, `<di
 ## Success criteria
 
 - **SC-001** Snapshot tests (`DashboardDefaultOutputTest`, 14 renders) prove default output is identical to v2.3.2.
-- **SC-002** `DashboardChromeHooksTest` renders a Beacon-like host (class map, shell, pagination, action inner, table view, actions at end, cancel first, layout slots, `@!` override) without any page copy.
+- **SC-002** `DashboardChromeHooksTest` renders a host like that one (class map, shell, pagination, action inner, table view, actions at end, cancel first, layout slots, `@!` override) without any page copy.
 - **SC-003** `make release-check` green (CS, Rector, PHPStan, Igor, coverage gate).
 
-## Host adoption — symfony-beacon forks (spec 134 FR-024)
+## Host adoption — forks of the host application (spec 134 FR-024)
 
-| Beacon fork | Verdict | How |
+| Host fork | Verdict | How |
 |-------------|---------|-----|
 | `dashboard/base.html.twig` | **Delete** | `ui_kit_stylesheet: false`; nonce on `dashboard.js` now upstream; `layout_template` already configured. |
 | `dashboard/_dashboard_modals.html.twig` | **Delete** | `partials.modal_shell: kit/breadcrumb/_modal_shell.html.twig` (host `<dialog>` shell, ~15 lines, not a fork) + classes `modal_message`, `modal_actions`, `btn_secondary`, `btn_danger`. |
@@ -52,7 +52,7 @@ Hosts that embed the dashboard in their own admin (Beacon: Tailwind tokens, `<di
 | `dashboard/item/index.html.twig` | **Delete** | same config; layout renders `block('bk_back_link')` + `block('bk_page_actions')`; `page_intro`, `search_summary`, `badge_yes` / `badge_no` classes; `results` keeps `data-testid="breadcrumb-kit-items-table"`. |
 | `kit/breadcrumb_dashboard_layout.html.twig` (bridge) | **Stays, +~8 lines** | sets `bk_page_actions_in_layout`, `bk_page_title_in_layout`, `bk_title_suffix`; `kit_admin_heading` from `block('bk_page_title')`; `kit_admin_header_actions` from the slot blocks. |
 
-Accepted visual deltas (product decision for Beacon): empty states render as a paragraph inside the results panel instead of a table row; per-cell opacity variations collapse to one `td` class; the items page "Add one" link uses `btn_link`.
+Accepted visual deltas (product decision for the host application): empty states render as a paragraph inside the results panel instead of a table row; per-cell opacity variations collapse to one `td` class; the items page "Add one" link uses `btn_link`.
 
 ## Out of scope
 
