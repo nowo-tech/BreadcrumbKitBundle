@@ -1098,7 +1098,7 @@ Admin chrome hooks (spec [`003-admin-chrome-hooks`](../specs/003-admin-chrome-ho
 
 ### Changed
 
-- **Static analysis:** clear PHPStan level 8 findings (typing, form `@extends`, DataTransformer generics, redundant guards). Empty [`phpstan-baseline.neon`](../phpstan-baseline.neon) kept in the tree for future suppressions.
+- **Static analysis:** clear PHPStan level 8 findings (typing, form `@extends`, DataTransformer generics, redundant guards). Empty `phpstan-baseline.neon` kept in the tree for future suppressions.
 - **Dev tooling:** require-dev [`nowo-tech/phpstan-frankenphp`](https://github.com/nowo-tech/PhpStanFrankenPhp) (`^1.0`); `phpstan.neon.dist` includes classic + worker rulesets. PHP CS Fixer enables `fully_qualified_strict_types.import_symbols`.
 - **`composer.lock` / demo lock:** dependency sync (incl. `nowo-tech/phpstan-frankenphp` v1.0.1). No runtime `require` changes.
 
