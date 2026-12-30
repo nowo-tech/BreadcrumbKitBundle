@@ -27,7 +27,7 @@ final class DashboardSecurityPass implements CompilerPassInterface
             return;
         }
 
-        $allowUnauthenticated = (bool) $container->getParameter(Configuration::ALIAS.'.security.allow_unauthenticated');
+        $allowUnauthenticated = true === $container->getParameter(Configuration::ALIAS.'.security.allow_unauthenticated');
         $hasSecurity = $container->has('security.authorization_checker');
 
         if (!$hasSecurity && !$allowUnauthenticated) {
