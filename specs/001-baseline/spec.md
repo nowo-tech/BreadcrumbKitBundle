@@ -6,7 +6,8 @@
 
 **Package**: `nowo-tech/breadcrumb-kit-bundle`  
 **Configuration root**: `nowo_breadcrumb_kit`  
-**Code inventory**: [`code-inventory.md`](code-inventory.md)
+**Code inventory**: [`code-inventory.md`](code-inventory.md)  
+**Integrator specification**: [`docs/SPEC-DRIVEN-DEVELOPMENT.md`](../../docs/SPEC-DRIVEN-DEVELOPMENT.md) (integrator docs: [installation](../../docs/INSTALLATION.md), [configuration](../../docs/CONFIGURATION.md), [usage](../../docs/USAGE.md))
 
 ---
 
@@ -50,7 +51,7 @@ Dashboard look-and-feel composes **UiKitBundle**; dashboard Symfony forms compos
 - **FR-CFG-001**: `Configuration` — project id, doctrine connection/prefix, cache TTL/pool, locales, presentation, dashboard (incl. `css_framework` / `icon_set` / pagination / modals), security, inline edit.
 - **FR-CFG-002**: `BreadcrumbKitExtension` loads services, dashboard, profiler YAML; prepends Framework asset package `nowo_breadcrumb_kit`; when present, prepends UiKit defaults and FormKit profile `breadcrumb_kit` without overriding explicit host keys / `default_profile`.
 - **FR-PHP-001**: Backed enums `CssFramework`, `IconSet`, `ModalSize` for closed dashboard config sets.
-- **FR-DEP-001**: Composer requires `nowo-tech/ui-kit-bundle` ^1.4 and `nowo-tech/form-kit-bundle` ^2.0; Symfony floor `^7.4 || ^8.0` (aligned with FormKit).
+- **FR-DEP-001**: Composer requires `nowo-tech/ui-kit-bundle` ^2.66 and `nowo-tech/form-kit-bundle` ^2.13; Symfony floor `^7.4 || ^8.0` (aligned with FormKit).
 
 ### Domain model
 
@@ -143,6 +144,17 @@ Dashboard look-and-feel composes **UiKitBundle**; dashboard Symfony forms compos
 - **FR-I18N-002**: Seven `validators.<locale>.yaml` catalogues carry the constraint messages (validators domain, REQ-I18N-003) for the same locales as FR-I18N-001.
 - **FR-RT-001** (2.26, REQ-RUNTIME-004): one port, `Settings\BreadcrumbKitConfigProviderInterface::current(): BreadcrumbKitConfig`, supplies the env-style settings (`cache.ttl`, `web_ui.import_max_bytes`); `BreadcrumbKitConfig` clamps every value to its range and `BreadcrumbKitSettings::SETTINGS` lists the declared keys (the table in `docs/CONFIGURATION.md`).
 - **FR-RT-002** (2.26): `ConfiguredBreadcrumbKitConfigProvider` is the default (bundle configuration and `%env()%` values, the 2.25 behaviour); `runtime_settings.source: instance_settings` selects `InstanceSettingsBreadcrumbKitConfigProvider` over the `breadcrumb_kit` Instance Settings section (`BreadcrumbKitRuntimeSettingsSection`), an empty field falling back to the configuration. Values are read on every use.
+
+## Key entities
+
+- **`BreadcrumbCollection`**: a named set of breadcrumb items with shared presentation options.
+- **`BreadcrumbItem`**: one crumb; it matches a route name (with optional path and request attributes) and a static parameter subset, and its parent links give the trail order.
+- **`BreadcrumbTrailView`** and **`BreadcrumbNode`**: the resolved trail that Twig renders.
+
+## Assumptions
+
+- The host application uses Symfony routing and Doctrine ORM and creates the bundle tables.
+- The host application protects the dashboard path with its own authentication.
 
 ## Success Criteria
 
