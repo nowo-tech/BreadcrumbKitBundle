@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-baseline`  
 **Status**: Active  
-**Last updated**: 2026-09-24 (v2.1.8)
+**Last updated**: 2026-12-30 (v2.26.0)
 
 **Package**: `nowo-tech/breadcrumb-kit-bundle`  
 **Configuration root**: `nowo_breadcrumb_kit`  
@@ -84,6 +84,14 @@ Dashboard look-and-feel composes **UiKitBundle**; dashboard Symfony forms compos
 
 - **FR-WORKER-001**: Safe under FrankenPHP worker with no kernel / `services_resetter` between requests: shared services stay stateless; closed EntityManager is replaced via `BreadcrumbEntityManagerResetter` on every main request/exception; collection/item lookups use `Query::HINT_REFRESH`; security token is ignored when the main request has no `_firewall_context`. Identity-map `clear()` between requests remains the host application's responsibility. See [`docs/FRANKENPHP-WORKER-AUDIT.md`](../../docs/FRANKENPHP-WORKER-AUDIT.md).
 
+### Console and preview
+
+- **FR-CLI-001**: `nowo_breadcrumb_kit:generate-migration` writes a Doctrine migration for the bundle tables (configured connection and table prefix; `--update` for new columns, `--dump` for the SQL only). See spec [`002-enhancements`](../002-enhancements/spec.md).
+- **FR-CLI-002**: `nowo_breadcrumb_kit:export` writes the JSON export to stdout or `--file`; `nowo_breadcrumb_kit:import` reads it from `--file`.
+- **FR-CLI-003**: `nowo_breadcrumb_kit:preview` resolves a trail for a synthetic request.
+- **FR-SVC-006**: `BreadcrumbTrailPreview` builds that request and calls the loader.
+- **FR-EVT-003**: `BreadcrumbTrailBuiltEvent` is dispatched by `BreadcrumbLoader` after it builds a trail; a listener may replace the view (labels, extra nodes, hidden crumbs).
+
 ### Forms
 
 - **FR-FORM-001**: Collection/item types, dashboard search/delete/import forms.
@@ -150,7 +158,6 @@ Dashboard look-and-feel composes **UiKitBundle**; dashboard Symfony forms compos
 - Dashboard authentication / firewall (host app; protect `dashboard.path_prefix`).
 - External-only URLs without Symfony route backing.
 - Owning UiKit CSS/macros or FormKit merger implementation inside this package.
-- Doctrine schema migration **command** and event-based trail enrichers (documented as planned product follow-ups, not baseline).
 
 ---
 

@@ -81,7 +81,7 @@
 | `Service/BreadcrumbExporter.php` | Services | FR-SVC-004 |
 | `Service/BreadcrumbImporter.php` | Services | FR-SVC-004 |
 | `Service/BreadcrumbInlineEditResolver.php` | Services | FR-SVC-003 |
-| `Service/BreadcrumbLoader.php` | Services | FR-SVC-001, FR-SVC-005, FR-EVT-002 |
+| `Service/BreadcrumbLoader.php` | Services | FR-SVC-001, FR-SVC-005, FR-EVT-003 |
 | `Service/BreadcrumbTrailPreview.php` | Services | FR-SVC-006 |
 | `Service/BreadcrumbEntityManagerResetter.php` | Services | FR-WORKER-001 |
 | `Service/BreadcrumbUrlResolver.php` | Services | FR-SVC-002 |
@@ -117,7 +117,7 @@
 
 | Source file | Spec section | Requirement IDs |
 | --- | --- | --- |
-| `Event/BreadcrumbTrailBuiltEvent.php` | Events (per-dispatch mutable event, never a shared service) | FR-EVT-002 |
+| `Event/BreadcrumbTrailBuiltEvent.php` | Events (per-dispatch mutable event, never a shared service) | FR-EVT-003 |
 
 ## Forms
 
