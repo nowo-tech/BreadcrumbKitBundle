@@ -4,7 +4,7 @@
 **Status**: Implemented (Unreleased)  
 **Created**: 2026-10-31  
 **Depends on**: [`001-baseline`](../001-baseline/spec.md)  
-**Upstream request**: symfony-beacon KIT-51 — extract `BreadcrumbRouteCoverageTest` ("every page route has a breadcrumb")
+**Upstream request**: the host application KIT-51 — extract `BreadcrumbRouteCoverageTest` ("every page route has a breadcrumb")
 
 ---
 

@@ -140,7 +140,7 @@ From **2.24.0**:
 composer update nowo-tech/breadcrumb-kit-bundle
 ```
 
-- Requires `nowo-tech/ui-kit-bundle` **^2.66** (form actions order, Beacon UX-017): forms and dialogs put Cancel first,
+- Requires `nowo-tech/ui-kit-bundle` **^2.66** (form actions order, the host application UX-017): forms and dialogs put Cancel first,
   then the primary. A host override of `bk_form_actions` keeps its own order; an override of only `bk_form_cancel` or
   `bk_form_submit` now renders Cancel first.
 

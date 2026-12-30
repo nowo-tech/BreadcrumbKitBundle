@@ -2,7 +2,7 @@
 
 The write-path table, the conflict codes, the host options and the residual risks are in [CONCURRENCY.md](CONCURRENCY.md); this page keeps the mechanics.
 
-Since 2.20.0 (Beacon spec 239) the bundle is built for many concurrent requests on long-running workers: FrankenPHP worker
+Since 2.20.0 (host application spec 239) the bundle is built for many concurrent requests on long-running workers: FrankenPHP worker
 mode with the kernel **not** reset between requests, RoadRunner, Messenger consumers.
 
 ## Table of contents
