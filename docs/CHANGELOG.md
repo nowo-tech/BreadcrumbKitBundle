@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+- [[2.26.1] - 2026-12-31](#2261---2026-12-31)
 - [[2.26.0] - 2026-12-14](#2260---2026-12-14)
 - [[2.25.2] - 2026-12-13](#2252---2026-12-13)
 - [[2.25.1] - 2026-11-22](#2251---2026-11-22)
@@ -78,11 +79,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.26.1] - 2026-12-31
+
 ### Fixed
 
 - **`security.allow_unauthenticated` takes a literal value.** It is read while the container is built, so the value of an
   environment variable (`%env(bool:NAME)%`) was not taken into account. The build now stops with a message that names the
-  option. A literal, or a `%parameter%` that holds a literal, works as before. See [UPGRADING](UPGRADING.md#unreleased).
+  option. A literal, or a `%parameter%` that holds a literal, works as before. See [UPGRADING](UPGRADING.md#to-2261).
 
 ## [2.26.0] - 2026-12-14
 

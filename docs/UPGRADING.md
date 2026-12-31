@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 2.26.1](#to-2261)
 - [To 2.26.0](#to-2260)
 - [To 2.25.2](#to-2252)
 - [To 2.25.1](#to-2251)
@@ -86,6 +87,14 @@
 - [General upgrade steps (any version)](#general-upgrade-steps-any-version)
 
 ## Unreleased
+
+## To 2.26.1
+
+From **2.26.0**:
+
+```bash
+composer update nowo-tech/breadcrumb-kit-bundle
+```
 
 From **2.26.0**. No configuration or database change. Nothing to do when `security.allow_unauthenticated` is unset, a literal or a
 `%parameter%` that holds a literal.
