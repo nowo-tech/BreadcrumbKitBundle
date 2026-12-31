@@ -334,6 +334,11 @@ final class BreadcrumbKitExtension extends Extension implements PrependExtension
         $container->setParameter(Configuration::ALIAS.'.dashboard.cancel_first', (bool) ($dashboard['cancel_first'] ?? false));
 
         $security = \is_array($config['security'] ?? null) ? $config['security'] : [];
+        $allowUnauthenticated = $security['allow_unauthenticated'] ?? false;
+        // An environment variable is a placeholder string here: its value is not known while the container is built.
+        if (!\is_bool($allowUnauthenticated)) {
+            throw new InvalidConfigurationException('"nowo_breadcrumb_kit.security.allow_unauthenticated" must be a literal true or false (or a %parameter% that holds one): it is read while the container is built, so an environment variable such as "%env(bool:NAME)%" cannot change it. To set it per environment, use when@<env> or config/packages/<env>/.');
+        }
         /** @var list<string> $accessRoles */
         $accessRoles = [];
         foreach ($security['access_roles'] ?? ['ROLE_ADMIN'] as $role) {
@@ -344,7 +349,7 @@ final class BreadcrumbKitExtension extends Extension implements PrependExtension
         $accessCheckerId = $security['access_checker'] ?? null;
         $customAccessChecker = \is_string($accessCheckerId) && '' !== $accessCheckerId;
         $container->setParameter(Configuration::ALIAS.'.security.access_roles', $accessRoles);
-        $container->setParameter(Configuration::ALIAS.'.security.allow_unauthenticated', (bool) ($security['allow_unauthenticated'] ?? false));
+        $container->setParameter(Configuration::ALIAS.'.security.allow_unauthenticated', $allowUnauthenticated);
         $container->setParameter(Configuration::ALIAS.'.security.custom_access_checker', $customAccessChecker);
 
         $inlineEdit = \is_array($config['inline_edit'] ?? null) ? $config['inline_edit'] : [];

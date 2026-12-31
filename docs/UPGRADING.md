@@ -87,6 +87,25 @@
 
 ## Unreleased
 
+From **2.26.0**. No configuration or database change. Nothing to do when `security.allow_unauthenticated` is unset, a literal or a
+`%parameter%` that holds a literal.
+
+**`security.allow_unauthenticated` as an environment variable** (`%env(bool:NAME)%`), directly or through a parameter: the build
+now stops with `"nowo_breadcrumb_kit.security.allow_unauthenticated" must be a literal true or false`. Until now the build stopped
+with `Environment variables "bool:NAME" are never used`, or, when the application uses the same expression in another place, the
+option counted as `true` whatever the variable said: the dashboard did not ask for `security.access_roles` or
+`security.access_checker`. Remove the option, or write the value in the environment that needs it:
+
+```yaml
+when@dev:
+    nowo_breadcrumb_kit:
+        security:
+            allow_unauthenticated: true # local demos only
+```
+
+**If the option counted as `true`, users without the right role get 403 from the dashboard from now on.** Check the collections and
+items for changes you do not know. Clear and warm up the cache of each environment before you deploy.
+
 ## To 2.26.0
 
 From **2.25.2**:
